@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cute Appointment Chatbot</title>
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #f0f8ff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+.chat-container {
+    width: 350px;
+    background: #fff;
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.chat-box {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.message {
+    max-width: 80%;
+    padding: 10px;
+    border-radius: 10px;
+}
+.user { background: #a0e7e5; align-self: flex-end; }
+.bot { background: #ffb3c1; align-self: flex-start; }
+input, button {
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    outline: none;
+}
+input { flex: 1; }
+.send-btn {
+    background: #ff6f91;
+    color: #fff;
+    cursor: pointer;
+}
+.input-area {
+    display: flex;
+    padding: 10px;
+    gap: 10px;
+    background: #f0f8ff;
+}
+</style>
+</head>
+<body>
+
+<div class="chat-container">
+    <div class="chat-box" id="chatBox">
+        <div class="message bot">Hi! I'm your cute appointment bot 🐰. What's your name?</div>
+    </div>
+    <div class="input-area">
+        <input type="text" id="userInput" placeholder="Type here...">
+        <button class="send-btn" onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<script>
+let step = 0;
+let appointment = {name: "", day: "", time: ""};
+const days = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const times = ["8 a.m.","9 a.m.","10 a.m.","11 a.m.","12 p.m.","1 p.m.","2 p.m.","3 p.m.","4 p.m.","5 p.m."];
+
+function addMessage(text, sender="bot") {
+    const chatBox = document.getElementById("chatBox");
+    const msg = document.createElement("div");
+    msg.className = "message " + sender;
+    msg.innerHTML = text;
+    chatBox.appendChild(msg);
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function sendMessage() {
+    const input = document.getElementById("userInput");
+    const text = input.value.trim();
+    if(!text) return;
+    addMessage(text, "user");
+    input.value = "";
+
+    setTimeout(() => botResponse(text), 500);
+}
+
+function botResponse(text) {
+    if(step === 0){
+        appointment.name = text;
+        addMessage(`Nice to meet you, ${appointment.name}! Pick a day: ${days.join(", ")}`);
+        step++;
+    } else if(step === 1){
+        if(days.includes(text)){
+            appointment.day = text;
+            addMessage(`Great! Choose a time: ${times.join(", ")}`);
+            step++;
+        } else {
+            addMessage("Invalid day, please choose from: " + days.join(", "));
+        }
+    } else if(step === 2){
+        if(times.includes(text)){
+            appointment.time = text;
+            addMessage(`Please confirm your appointment:<br>
+                <input type="checkbox" id="confirmCheck"> I confirm my appointment on ${appointment.day} at ${appointment.time}<br>
+                <button onclick="confirmAppointment()">Confirm ✅</button>`);
+            step++;
+        } else {
+            addMessage("Invalid time, please choose from: " + times.join(", "));
+        }
+    }
+}
+
+function confirmAppointment(){
+    const check = document.getElementById("confirmCheck");
+    if(check.checked){
+        addMessage(`✅ Appointment booked for ${appointment.name} on ${appointment.day} at ${appointment.time}!`);
+    } else {
+        addMessage("Please check the box to confirm your appointment.");
+    }
+}
+</script>
+
+</body>
+</html>
